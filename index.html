@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Calculateur Repas — Stéphanie Pelletier</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --beige: #F5F0EB;
+  --beige-dark: #E8E0D8;
+  --brown: #6B4F3A;
+  --brown-light: #8B6F5A;
+  --brown-dark: #4A3628;
+  --black: #1A1A1A;
+  --white: #FFFFFF;
+  --cream: #FAF8F5;
+  --red: #D94035;
+  --red-light: #FFF0EF;
+  --green: #2D8C4E;
+  --green-light: #EDFAF2;
+  --green-dark: #1F6B3A;
+  --gold: #C9A96E;
+  --gray: #9B9590;
+  --gray-light: #D4CFC9;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--beige);
+  color: var(--black);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+/* ── HERO ── */
+.hero {
+  background: var(--white);
+  padding: 48px 24px 36px;
+  text-align: center;
+}
+
+.hero-badge {
+  display: inline-block;
+  padding: 5px 16px;
+  background: var(--brown);
+  color: var(--white);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  border-radius: 20px;
+  margin-bottom: 20px;
+}
+
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--brown-dark);
+  line-height: 1.15;
+  margin-bottom: 4px;
+}
+
+.hero h1 span {
+  display: block;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--brown);
+  font-size: 26px;
+  margin-top: 4px;
+}
+
+.hero-objective {
+  font-size: 13px;
+  color: var(--brown-light);
+  margin-top: 16px;
+  font-weight: 400;
+}
+
+.hero-objective strong {
+  color: var(--brown-dark);
+  font-weight: 600;
+}
+
+.hero-instruction {
+  font-size: 11px;
+  color: var(--gray);
+  margin-top: 20px;
+  line-height: 1.6;
+  max-width: 380px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ── STICKY RECAP ── */
+.recap-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--beige-dark);
+  padding: 14px 16px;
+}
+
+.recap-title {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gray);
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.recap-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 8px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.recap-item {
+  text-align: center;
+  padding: 6px 4px;
+}
+
+.recap-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--brown-dark);
+  line-height: 1;
+}
+
+.recap-value.empty { color: var(--gray-light); }
+
+.recap-target {
+  font-size: 9px;
+  color: var(--gray);
+  margin-top: 2px;
+}
+
+.recap-label {
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--gray);
+  margin-top: 4px;
+}
+
+.recap-progress {
+  height: 3px;
+  background: var(--beige);
+  border-radius: 2px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+
+.recap-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 0%;
+}
+
+.recap-fill.kcal { background: var(--brown); }
+.recap-fill.prot { background: var(--red); }
+.recap-fill.gluc { background: var(--gold); }
+.recap-fill.lip { background: var(--brown-light); }
+
+/* ── CONTAINER ── */
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+}
+
+/* ── MEAL CARD ── */
+.meal-card {
+  background: var(--white);
+  border-radius: 20px;
+  padding: 28px 22px;
+  margin-bottom: 16px;
+  border: 1px solid rgba(232, 224, 216, 0.6);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+
+.meal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.meal-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--brown-dark);
+}
+
+.meal-kcal-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--brown);
+  background: var(--beige);
+  padding: 5px 14px;
+  border-radius: 20px;
+}
+
+.meal-time {
+  font-size: 11px;
+  color: var(--gray);
+  margin-bottom: 16px;
+}
+
+.meal-targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+  padding: 14px 16px;
+  background: var(--cream);
+  border-radius: 12px;
+}
+
+.meal-targets-label {
+  width: 100%;
+  font-size: 10px;
+  color: var(--gray);
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.target-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brown-dark);
+  padding: 4px 0;
+}
+
+.target-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.target-sep {
+  color: var(--gray-light);
+  font-weight: 300;
+}
+
+/* ── SLOT ── */
+.slot {
+  margin-bottom: 20px;
+}
+
+.slot:last-child { margin-bottom: 0; }
+
+.slot-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.slot-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.slot-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brown-dark);
+}
+
+.slot-target-badge {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--gray);
+  background: var(--beige);
+  padding: 3px 10px;
+  border-radius: 10px;
+}
+
+/* ── SELECT ── */
+.food-select {
+  width: 100%;
+  padding: 14px 40px 14px 16px;
+  border: 1.5px solid var(--beige-dark);
+  border-radius: 12px;
+  background: var(--white);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  color: var(--black);
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%239B9590' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  outline: none;
+}
+
+.food-select:focus {
+  border-color: var(--brown);
+  box-shadow: 0 0 0 3px rgba(107, 79, 58, 0.08);
+}
+
+.food-select:hover {
+  border-color: var(--brown-light);
+}
+
+.food-select option {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  padding: 8px;
+}
+
+/* ── RESULT BOX ── */
+.result-box {
+  margin-top: 10px;
+  padding: 18px 16px;
+  background: var(--green-light);
+  border: 1.5px solid rgba(45, 140, 78, 0.15);
+  border-radius: 14px;
+  text-align: center;
+  animation: fadeSlideIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.result-label {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--green);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+}
+
+.result-quantity {
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--green-dark);
+  line-height: 1;
+}
+
+.result-food-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--brown-dark);
+  margin-top: 4px;
+}
+
+.result-detail {
+  font-size: 10px;
+  color: var(--gray);
+  margin-top: 8px;
+}
+
+/* ── LEGUMES INFO ── */
+.legumes-box {
+  padding: 16px;
+  background: var(--green-light);
+  border-radius: 12px;
+  border: 1px solid rgba(45, 140, 78, 0.12);
+}
+
+.legumes-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--green);
+  margin-bottom: 4px;
+}
+
+.legumes-text {
+  font-size: 11px;
+  color: var(--brown-light);
+  line-height: 1.5;
+}
+
+/* ── MEAL NOTE ── */
+.meal-note {
+  margin-top: 16px;
+  padding: 10px 14px;
+  background: var(--cream);
+  border-radius: 10px;
+  border-left: 3px solid var(--gold);
+  font-size: 11px;
+  color: var(--brown-light);
+  line-height: 1.6;
+}
+
+/* ── FOOTER ── */
+.site-footer {
+  text-align: center;
+  padding: 24px 16px 48px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.footer-divider {
+  width: 40px;
+  height: 2px;
+  background: var(--gold);
+  margin: 0 auto 16px;
+}
+
+.footer-coaches {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--brown);
+  margin-bottom: 4px;
+}
+
+.footer-note {
+  font-size: 9px;
+  color: var(--gray);
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 400px) {
+  .hero h1 { font-size: 28px; }
+  .hero h1 span { font-size: 22px; }
+  .meal-name { font-size: 18px; }
+  .recap-value { font-size: 19px; }
+  .result-quantity { font-size: 32px; }
+  .target-pill { font-size: 11px; }
+  .meal-card { padding: 22px 18px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <div class="hero-badge">Calculateur Repas</div>
+  <h1>Plan Alimentaire<span>Stephanie Pelletier</span></h1>
+  <p class="hero-objective">Objectif : <strong>1 500 kcal/jour</strong> — 120g prot · 150g gluc · 50g lip</p>
+  <p class="hero-instruction">Choisis tes aliments pour chaque repas.<br>Le calculateur te dit exactement combien de grammes peser.</p>
+</div>
+
+<!-- ── STICKY RECAP ── -->
+<div class="recap-bar">
+  <div class="recap-title">Recapitulatif du jour</div>
+  <div class="recap-grid">
+    <div class="recap-item">
+      <div class="recap-value empty" id="recap-kcal">0</div>
+      <div class="recap-target">/ 1 530</div>
+      <div class="recap-label">Calories</div>
+      <div class="recap-progress"><div class="recap-fill kcal" id="bar-kcal"></div></div>
+    </div>
+    <div class="recap-item">
+      <div class="recap-value empty" id="recap-prot">0</div>
+      <div class="recap-target">/ 120g</div>
+      <div class="recap-label">Proteines</div>
+      <div class="recap-progress"><div class="recap-fill prot" id="bar-prot"></div></div>
+    </div>
+    <div class="recap-item">
+      <div class="recap-value empty" id="recap-gluc">0</div>
+      <div class="recap-target">/ 157g</div>
+      <div class="recap-label">Glucides</div>
+      <div class="recap-progress"><div class="recap-fill gluc" id="bar-gluc"></div></div>
+    </div>
+    <div class="recap-item">
+      <div class="recap-value empty" id="recap-lip">0</div>
+      <div class="recap-target">/ 48g</div>
+      <div class="recap-label">Lipides</div>
+      <div class="recap-progress"><div class="recap-fill lip" id="bar-lip"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MEALS CONTAINER ── -->
+<div class="container" id="meals-container"></div>
+
+<!-- ── FOOTER ── -->
+<div class="site-footer">
+  <div class="footer-divider"></div>
+  <p class="footer-coaches">Arthur Henon &middot; Coach Sportif &nbsp;|&nbsp; Mathilde Vion &middot; Ingenieur Nutrition</p>
+  <p class="footer-note">Document confidentiel &mdash; 2026</p>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+// NUTRITIONAL DATABASE (per 100g)
+// ══════════════════════════════════════════════════════════════════
+
+const DB = {
+  protein: [
+    { name: 'Blanc de poulet',    prot: 23, gluc: 0,  lip: 1.5, kcal: 108 },
+    { name: 'Escalope de dinde',  prot: 24, gluc: 0,  lip: 1,   kcal: 105 },
+    { name: 'Steak hache 5%',     prot: 20, gluc: 0,  lip: 5,   kcal: 125 },
+    { name: 'Boeuf (bavette)',    prot: 22, gluc: 0,  lip: 4,   kcal: 124 },
+    { name: 'Jambon blanc',       prot: 16, gluc: 1,  lip: 3,   kcal: 95  },
+    { name: 'Oeufs entiers',      prot: 13, gluc: 1,  lip: 10,  kcal: 146, unit: 'egg', unitWeight: 60 },
+    { name: 'Fromage blanc 0%',   prot: 7,  gluc: 4,  lip: 0.2, kcal: 46  },
+    { name: 'Skyr nature',        prot: 10, gluc: 4,  lip: 0.2, kcal: 58  },
+    { name: 'Tofu ferme',         prot: 12, gluc: 2,  lip: 6,   kcal: 110 },
+    { name: 'Thon en conserve',   prot: 26, gluc: 0,  lip: 1,   kcal: 113 },
+    { name: 'Crevettes',          prot: 21, gluc: 0,  lip: 1,   kcal: 93  },
+    { name: 'Cottage cheese',     prot: 11, gluc: 3,  lip: 4,   kcal: 92  },
+  ],
+  carb: [
+    { name: 'Riz blanc (cuit)',       prot: 2.5, gluc: 28, lip: 0.3, kcal: 125 },
+    { name: 'Riz complet (cuit)',     prot: 2.5, gluc: 23, lip: 0.8, kcal: 110 },
+    { name: 'Pates (cuites)',         prot: 5,   gluc: 25, lip: 0.6, kcal: 126 },
+    { name: 'Pommes de terre (cuites)', prot: 2, gluc: 17, lip: 0.1, kcal: 77  },
+    { name: 'Patate douce (cuite)',   prot: 1.5, gluc: 20, lip: 0.1, kcal: 87  },
+    { name: 'Semoule (cuite)',        prot: 4,   gluc: 25, lip: 0.2, kcal: 118 },
+    { name: 'Quinoa (cuit)',          prot: 4,   gluc: 21, lip: 2,   kcal: 118 },
+    { name: 'Pain complet',           prot: 9,   gluc: 41, lip: 3,   kcal: 227 },
+    { name: 'Pain de mie complet',    prot: 8,   gluc: 44, lip: 3,   kcal: 235 },
+    { name: 'Flocons d\'avoine (sec)', prot: 11, gluc: 58, lip: 7,   kcal: 340 },
+    { name: 'Puree maison',           prot: 2,   gluc: 14, lip: 3,   kcal: 91  },
+    { name: 'Lentilles (cuites)',     prot: 9,   gluc: 17, lip: 0.5, kcal: 109 },
+  ],
+  fat: [
+    { name: 'Huile d\'olive',          prot: 0,    gluc: 0,   lip: 100, kcal: 900 },
+    { name: 'Beurre',                  prot: 0.5,  gluc: 0.5, lip: 82,  kcal: 745 },
+    { name: 'Puree d\'amande',         prot: 20,   gluc: 9,   lip: 54,  kcal: 600 },
+    { name: 'Amandes entieres',        prot: 21,   gluc: 9,   lip: 53,  kcal: 590 },
+    { name: 'Noix',                    prot: 15,   gluc: 7,   lip: 65,  kcal: 670 },
+    { name: 'Avocat',                  prot: 2,    gluc: 4,   lip: 15,  kcal: 160 },
+    { name: 'Fromage rape (emmental)', prot: 27,   gluc: 0,   lip: 30,  kcal: 380 },
+    { name: 'Creme fraiche 15%',       prot: 2.5,  gluc: 3.5, lip: 15,  kcal: 155 },
+    { name: 'Huile de coco',           prot: 0,    gluc: 0,   lip: 100, kcal: 900 },
+    { name: 'Beurre de cacahuete',     prot: 25,   gluc: 12,  lip: 50,  kcal: 590 },
+  ],
+  fruit: [
+    { name: 'Pomme',              prot: 0.3, gluc: 12, lip: 0.2, kcal: 52 },
+    { name: 'Banane',             prot: 1,   gluc: 20, lip: 0.3, kcal: 89 },
+    { name: 'Clementines',        prot: 0.7, gluc: 12, lip: 0.2, kcal: 47 },
+    { name: 'Orange',             prot: 0.9, gluc: 12, lip: 0.1, kcal: 47 },
+    { name: 'Poire',              prot: 0.4, gluc: 12, lip: 0.1, kcal: 50 },
+    { name: 'Fraises',            prot: 0.7, gluc: 6,  lip: 0.3, kcal: 30 },
+    { name: 'Compote sans sucre', prot: 0.3, gluc: 11, lip: 0.2, kcal: 46 },
+    { name: 'Raisin',             prot: 0.6, gluc: 17, lip: 0.2, kcal: 70 },
+  ],
+};
+
+// ══════════════════════════════════════════════════════════════════
+// MEAL DEFINITIONS
+// ══════════════════════════════════════════════════════════════════
+
+const MEALS = [
+  {
+    id: 'breakfast',
+    name: 'Petit-dejeuner',
+    icon: '\u2600\uFE0F',
+    time: '7h \u2014 9h',
+    kcal: 420,
+    macroDisplay: { prot: 32, gluc: 50, lip: 11 },
+    slots: [
+      { id: 'prot',  label: 'Proteine',          db: 'protein', macro: 'prot', target: 32, color: 'var(--red)' },
+      { id: 'gluc',  label: 'Feculent / Pain',    db: 'carb',    macro: 'gluc', target: 32, color: 'var(--gold)' },
+      { id: 'fruit', label: 'Fruit',              db: 'fruit',   macro: 'gluc', target: 18, color: 'var(--green)' },
+      { id: 'lip',   label: 'Matiere grasse',     db: 'fat',     macro: 'lip',  target: 11, color: 'var(--brown-light)' },
+    ],
+    note: 'Tu gardes ta base croque-monsieur + fromage blanc + fruits, c\'est parfait. Adapte juste les quantites.',
+  },
+  {
+    id: 'lunch',
+    name: 'Dejeuner',
+    icon: '\uD83C\uDF5D',
+    time: '12h \u2014 13h',
+    kcal: 500,
+    macroDisplay: { prot: 42, gluc: 48, lip: 16 },
+    slots: [
+      { id: 'prot', label: 'Proteine',        db: 'protein', macro: 'prot', target: 42, color: 'var(--red)' },
+      { id: 'gluc', label: 'Feculent',         db: 'carb',    macro: 'gluc', target: 48, color: 'var(--gold)' },
+      { id: 'leg',  label: 'Legumes',          db: null,      macro: null,   target: 0,  color: 'var(--green)', isLegumes: true },
+      { id: 'lip',  label: 'Matiere grasse',   db: 'fat',     macro: 'lip',  target: 16, color: 'var(--brown-light)' },
+    ],
+    note: 'C\'est le repas cle. Meme au travail, prepare un tupperware la veille.',
+  },
+  {
+    id: 'snack',
+    name: 'Collation',
+    icon: '\uD83C\uDF4E',
+    time: '16h \u2014 17h',
+    kcal: 110,
+    macroDisplay: { prot: 10, gluc: 18, lip: 0 },
+    slots: [
+      { id: 'prot',  label: 'Fromage blanc / Skyr', db: 'protein', macro: 'prot', target: 10, color: 'var(--red)' },
+      { id: 'fruit', label: 'Fruit / Compote',      db: 'fruit',   macro: 'gluc', target: 18, color: 'var(--green)' },
+    ],
+    note: 'A prendre surtout les jours de grosses prestations. Ca evite d\'arriver affamee le soir.',
+  },
+  {
+    id: 'dinner',
+    name: 'Diner',
+    icon: '\uD83C\uDF19',
+    time: '19h \u2014 20h30',
+    kcal: 500,
+    macroDisplay: { prot: 36, gluc: 41, lip: 21 },
+    slots: [
+      { id: 'prot', label: 'Proteine',        db: 'protein', macro: 'prot', target: 36, color: 'var(--red)' },
+      { id: 'gluc', label: 'Feculent',         db: 'carb',    macro: 'gluc', target: 41, color: 'var(--gold)' },
+      { id: 'leg',  label: 'Legumes',          db: null,      macro: null,   target: 0,  color: 'var(--green)', isLegumes: true },
+      { id: 'lip',  label: 'Matiere grasse',   db: 'fat',     macro: 'lip',  target: 21, color: 'var(--brown-light)' },
+    ],
+    note: 'Tu peux garder ta soupe, mais ajoute TOUJOURS une proteine et un feculent dedans ou a cote.',
+  },
+];
+
+// ══════════════════════════════════════════════════════════════════
+// RENDER UI
+// ══════════════════════════════════════════════════════════════════
+
+function renderMeals() {
+  var container = document.getElementById('meals-container');
+  var html = '';
+
+  MEALS.forEach(function(meal) {
+    html += '<div class="meal-card">';
+
+    // Header
+    html += '<div class="meal-header">';
+    html += '<div class="meal-name">' + meal.icon + ' ' + meal.name + '</div>';
+    html += '<div class="meal-kcal-badge">~' + meal.kcal + ' kcal</div>';
+    html += '</div>';
+    html += '<div class="meal-time">' + meal.time + '</div>';
+
+    // Macro targets display
+    html += '<div class="meal-targets">';
+    html += '<div class="meal-targets-label">Ce repas doit t\'apporter :</div>';
+    var parts = [];
+    if (meal.macroDisplay.prot > 0) {
+      parts.push('<span class="target-pill"><span class="target-dot" style="background:var(--red)"></span>' + meal.macroDisplay.prot + 'g proteines</span>');
+    }
+    if (meal.macroDisplay.gluc > 0) {
+      parts.push('<span class="target-pill"><span class="target-dot" style="background:var(--gold)"></span>' + meal.macroDisplay.gluc + 'g glucides</span>');
+    }
+    if (meal.macroDisplay.lip > 0) {
+      parts.push('<span class="target-pill"><span class="target-dot" style="background:var(--brown-light)"></span>' + meal.macroDisplay.lip + 'g lipides</span>');
+    }
+    html += parts.join('<span class="target-sep">&middot;</span>');
+    html += '</div>';
+
+    // Slots
+    meal.slots.forEach(function(slot) {
+      html += '<div class="slot">';
+
+      // Slot header
+      html += '<div class="slot-header">';
+      html += '<span class="slot-dot" style="background:' + slot.color + '"></span>';
+      html += '<span class="slot-label">' + slot.label + '</span>';
+      if (!slot.isLegumes && slot.target > 0) {
+        var macroName = slot.macro === 'prot' ? 'proteines' : (slot.macro === 'gluc' ? 'glucides' : 'lipides');
+        html += '<span class="slot-target-badge">' + slot.target + 'g de ' + macroName + '</span>';
+      }
+      html += '</div>';
+
+      if (slot.isLegumes) {
+        // Légumes info box
+        html += '<div class="legumes-box">';
+        html += '<div class="legumes-title">200g minimum \u2014 a volonte</div>';
+        html += '<div class="legumes-text">Choisis ce que tu veux : courgettes, haricots verts, brocolis, carottes, epinards, tomates, salade, poelee surgelee, soupe maison\u2026</div>';
+        html += '</div>';
+      } else {
+        // Select dropdown
+        var selectId = 'select-' + meal.id + '-' + slot.id;
+        html += '<select class="food-select" id="' + selectId + '" data-meal="' + meal.id + '" data-slot="' + slot.id + '">';
+        html += '<option value="">Choisis un aliment\u2026</option>';
+        var foods = DB[slot.db];
+        foods.forEach(function(food, i) {
+          html += '<option value="' + i + '">' + food.name + '</option>';
+        });
+        html += '</select>';
+
+        // Result placeholder
+        html += '<div class="result-box" id="result-' + meal.id + '-' + slot.id + '" style="display:none"></div>';
+      }
+
+      html += '</div>'; // close slot
+    });
+
+    // Note
+    if (meal.note) {
+      html += '<div class="meal-note">\uD83D\uDCA1 ' + meal.note + '</div>';
+    }
+
+    html += '</div>'; // close meal-card
+  });
+
+  container.innerHTML = html;
+
+  // Wire up listeners
+  var selects = document.querySelectorAll('.food-select');
+  for (var i = 0; i < selects.length; i++) {
+    selects[i].addEventListener('change', onSelectChange);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+// CALCULATION & DISPLAY
+// ══════════════════════════════════════════════════════════════════
+
+function onSelectChange(e) {
+  var sel = e.target;
+  var mealId = sel.getAttribute('data-meal');
+  var slotId = sel.getAttribute('data-slot');
+
+  var meal = MEALS.find(function(m) { return m.id === mealId; });
+  var slot = meal.slots.find(function(s) { return s.id === slotId; });
+
+  var resultEl = document.getElementById('result-' + mealId + '-' + slotId);
+
+  if (sel.value === '') {
+    resultEl.style.display = 'none';
+    updateRecap();
+    return;
+  }
+
+  var foodIndex = parseInt(sel.value);
+  var food = DB[slot.db][foodIndex];
+  var macroPer100 = food[slot.macro];
+
+  if (macroPer100 <= 0) {
+    resultEl.innerHTML = '<div class="result-label">Attention</div><div style="font-size:13px;color:var(--brown-light);">Cet aliment ne contient pas assez de ce nutriment.</div>';
+    resultEl.style.display = 'block';
+    updateRecap();
+    return;
+  }
+
+  var quantity = slot.target / (macroPer100 / 100);
+  var displayQty = getDisplayQuantity(food, quantity);
+  var macroName = slot.macro === 'prot' ? 'proteines' : (slot.macro === 'gluc' ? 'glucides' : 'lipides');
+
+  var html = '';
+  html += '<div class="result-label">Pese :</div>';
+  html += '<div class="result-quantity">' + displayQty + '</div>';
+  html += '<div class="result-food-name">de ' + food.name.toLowerCase() + '</div>';
+  html += '<div class="result-detail">\u2192 ' + slot.target + 'g de ' + macroName + '</div>';
+
+  resultEl.innerHTML = html;
+  resultEl.style.display = 'block';
+
+  // Re-trigger animation
+  resultEl.style.animation = 'none';
+  resultEl.offsetHeight; // force reflow
+  resultEl.style.animation = '';
+
+  updateRecap();
+}
+
+function getDisplayQuantity(food, quantity) {
+  var rounded = Math.round(quantity);
+  if (food.unit === 'egg') {
+    var count = Math.round(quantity / food.unitWeight);
+    if (count < 1) count = 1;
+    return count + ' oeuf' + (count > 1 ? 's' : '') + ' (~' + (count * food.unitWeight) + 'g)';
+  }
+  return rounded + 'g';
+}
+
+function updateRecap() {
+  var totals = { prot: 0, gluc: 0, lip: 0, kcal: 0 };
+
+  MEALS.forEach(function(meal) {
+    meal.slots.forEach(function(slot) {
+      if (slot.isLegumes) return;
+
+      var sel = document.getElementById('select-' + meal.id + '-' + slot.id);
+      if (!sel || sel.value === '') return;
+
+      var food = DB[slot.db][parseInt(sel.value)];
+      var macroPer100 = food[slot.macro];
+      if (macroPer100 <= 0) return;
+
+      var quantity = slot.target / (macroPer100 / 100);
+
+      totals.prot += quantity * food.prot / 100;
+      totals.gluc += quantity * food.gluc / 100;
+      totals.lip  += quantity * food.lip / 100;
+      totals.kcal += quantity * food.kcal / 100;
+    });
+  });
+
+  var targets = { kcal: 1530, prot: 120, gluc: 157, lip: 48 };
+  var keys = ['kcal', 'prot', 'gluc', 'lip'];
+
+  keys.forEach(function(key) {
+    var val = Math.round(totals[key]);
+    var el = document.getElementById('recap-' + key);
+    el.textContent = val;
+    el.className = 'recap-value' + (val === 0 ? ' empty' : '');
+
+    var pct = Math.min(100, Math.round((val / targets[key]) * 100));
+    document.getElementById('bar-' + key).style.width = pct + '%';
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════════
+
+renderMeals();
+</script>
+</body>
+</html>
