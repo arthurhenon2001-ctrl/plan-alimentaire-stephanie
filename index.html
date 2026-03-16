@@ -439,6 +439,49 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* ── MODE TOGGLE ── */
+.mode-toggle {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 16px 16px 0;
+}
+
+.toggle-wrapper {
+  display: flex;
+  background: var(--white);
+  border-radius: 14px;
+  padding: 4px;
+  border: 1px solid var(--beige-dark);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+}
+
+.toggle-btn {
+  flex: 1;
+  padding: 12px 8px;
+  border: none;
+  background: transparent;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gray);
+  cursor: pointer;
+  border-radius: 11px;
+  transition: all 0.25s ease;
+  text-align: center;
+}
+
+.toggle-btn.active {
+  background: var(--brown);
+  color: var(--white);
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(107, 79, 58, 0.25);
+}
+
+.toggle-btn:not(.active):hover {
+  color: var(--brown);
+  background: var(--beige);
+}
+
 /* ── RESPONSIVE ── */
 @media (max-width: 400px) {
   .hero h1 { font-size: 28px; }
@@ -489,6 +532,14 @@ body {
       <div class="recap-label">Lipides</div>
       <div class="recap-progress"><div class="recap-fill lip" id="bar-lip"></div></div>
     </div>
+  </div>
+</div>
+
+<!-- ── MODE TOGGLE ── -->
+<div class="mode-toggle">
+  <div class="toggle-wrapper">
+    <button class="toggle-btn active" id="btn-4meals" onclick="setMode(4)">4 repas (avec collation)</button>
+    <button class="toggle-btn" id="btn-3meals" onclick="setMode(3)">3 repas (sans collation)</button>
   </div>
 </div>
 
@@ -561,10 +612,12 @@ const DB = {
 };
 
 // ══════════════════════════════════════════════════════════════════
-// MEAL DEFINITIONS
+// MEAL DEFINITIONS — 4 REPAS (avec collation)
 // ══════════════════════════════════════════════════════════════════
 
-const MEALS = [
+var currentMode = 4;
+
+var MEALS_4 = [
   {
     id: 'breakfast',
     name: 'Petit-déjeuner',
@@ -626,14 +679,79 @@ const MEALS = [
 ];
 
 // ══════════════════════════════════════════════════════════════════
+// MEAL DEFINITIONS — 3 REPAS (sans collation, macros redistribuées)
+// Prot: +3/+4/+3 = +10 · Gluc: +6/+6/+6 = +18 · Lip: inchangés
+// ══════════════════════════════════════════════════════════════════
+
+var MEALS_3 = [
+  {
+    id: 'breakfast',
+    name: 'Petit-déjeuner',
+    icon: '\u2600\uFE0F',
+    time: '7h \u2014 9h',
+    kcal: 460,
+    macroDisplay: { prot: 35, gluc: 56, lip: 11 },
+    slots: [
+      { id: 'prot',  label: 'Protéine',          db: 'protein', macro: 'prot', target: 35, color: 'var(--red)' },
+      { id: 'gluc',  label: 'Féculent / Pain',    db: 'carb',    macro: 'gluc', target: 36, color: 'var(--gold)' },
+      { id: 'fruit', label: 'Fruit',              db: 'fruit',   macro: 'gluc', target: 20, color: 'var(--green)' },
+      { id: 'lip',   label: 'Matière grasse',     db: 'fat',     macro: 'lip',  target: 11, color: 'var(--brown-light)' },
+    ],
+    note: 'Sans collation, le petit-déj est un peu plus costaud. Assure-toi de bien manger le matin.',
+  },
+  {
+    id: 'lunch',
+    name: 'Déjeuner',
+    icon: '\uD83C\uDF5D',
+    time: '12h \u2014 13h',
+    kcal: 540,
+    macroDisplay: { prot: 46, gluc: 54, lip: 16 },
+    slots: [
+      { id: 'prot', label: 'Protéine',        db: 'protein', macro: 'prot', target: 46, color: 'var(--red)' },
+      { id: 'gluc', label: 'Féculent',         db: 'carb',    macro: 'gluc', target: 54, color: 'var(--gold)' },
+      { id: 'leg',  label: 'Légumes',          db: null,      macro: null,   target: 0,  color: 'var(--green)', isLegumes: true },
+      { id: 'lip',  label: 'Matière grasse',   db: 'fat',     macro: 'lip',  target: 16, color: 'var(--brown-light)' },
+    ],
+    note: 'C\'est le repas clé. Même au travail, prépare un tupperware la veille.',
+  },
+  {
+    id: 'dinner',
+    name: 'Dîner',
+    icon: '\uD83C\uDF19',
+    time: '19h \u2014 20h30',
+    kcal: 530,
+    macroDisplay: { prot: 39, gluc: 47, lip: 21 },
+    slots: [
+      { id: 'prot', label: 'Protéine',        db: 'protein', macro: 'prot', target: 39, color: 'var(--red)' },
+      { id: 'gluc', label: 'Féculent',         db: 'carb',    macro: 'gluc', target: 47, color: 'var(--gold)' },
+      { id: 'leg',  label: 'Légumes',          db: null,      macro: null,   target: 0,  color: 'var(--green)', isLegumes: true },
+      { id: 'lip',  label: 'Matière grasse',   db: 'fat',     macro: 'lip',  target: 21, color: 'var(--brown-light)' },
+    ],
+    note: 'Tu peux garder ta soupe, mais ajoute TOUJOURS une protéine et un féculent dedans ou à côté.',
+  },
+];
+
+function getMeals() {
+  return currentMode === 3 ? MEALS_3 : MEALS_4;
+}
+
+// ══════════════════════════════════════════════════════════════════
 // RENDER UI
 // ══════════════════════════════════════════════════════════════════
+
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('btn-4meals').className = 'toggle-btn' + (mode === 4 ? ' active' : '');
+  document.getElementById('btn-3meals').className = 'toggle-btn' + (mode === 3 ? ' active' : '');
+  renderMeals();
+  updateRecap();
+}
 
 function renderMeals() {
   var container = document.getElementById('meals-container');
   var html = '';
 
-  MEALS.forEach(function(meal) {
+  getMeals().forEach(function(meal) {
     html += '<div class="meal-card">';
 
     // Header
@@ -723,7 +841,7 @@ function onSelectChange(e) {
   var mealId = sel.getAttribute('data-meal');
   var slotId = sel.getAttribute('data-slot');
 
-  var meal = MEALS.find(function(m) { return m.id === mealId; });
+  var meal = getMeals().find(function(m) { return m.id === mealId; });
   var slot = meal.slots.find(function(s) { return s.id === slotId; });
 
   var resultEl = document.getElementById('result-' + mealId + '-' + slotId);
@@ -782,7 +900,7 @@ function getDisplayQuantity(food, quantity) {
 function updateRecap() {
   var totals = { prot: 0, gluc: 0, lip: 0, kcal: 0 };
 
-  MEALS.forEach(function(meal) {
+  getMeals().forEach(function(meal) {
     meal.slots.forEach(function(slot) {
       if (slot.isLegumes) return;
 
